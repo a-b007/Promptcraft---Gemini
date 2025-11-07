@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Dashboards — Neon-Asi</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="scan">
+<div id="splash">SIGNAL… BOOTING NEON‑ASI</div>
+<div id="glitch"></div>
+<canvas id="rainFX"></canvas>
+<div class="top">
+  <div class="wrap nav">
+    <a class="brand" data-glitch href="index.html"><div class="logo"><span>NA</span></div></a>
+    <div class="menu">
+      <a class="btn btn-ghost" data-glitch href="dashboard.html">Dashboards</a>
+      <a class="btn btn-ghost" data-glitch href="districts.html">Districts</a>
+      <a class="btn btn-ghost" data-glitch href="food.html">Food</a>
+      <a class="btn btn-ghost" data-glitch href="slang.html">Slang</a>
+      <div class="audio"><button id="audioBtn" class="btn btn-primary">Sound: OFF</button></div>
+    </div>
+  </div>
+</div>
+<audio id="ambience" src="assets/ambient.wav" loop preload="auto"></audio>
+<audio id="glitchSound" src="assets/glitch.wav" loop preload="auto"></audio>
+<div class="wrap">
+
+  <div class="card"><h1 class="title">City Dashboards</h1><p class="sub">Curated municipal metrics. Definitely not massaged.</p></div>
+  <section class="hero" style="grid-template-columns:1fr 1fr">
+    <div class="card">
+      <h2>Public Metrics</h2>
+      <div class="kpis">
+        <div class="kpi"><h4>Crime Rate</h4><div class="val">72%</div></div>
+        <div class="kpi"><h4>Hot Zone</h4><div class="val">Neon Market</div></div>
+        <div class="kpi"><h4>Air Toxicity</h4><div class="val">38%</div></div>
+        <div class="kpi"><h4>Missing Citizens</h4><div class="val">214</div></div>
+        <div class="kpi"><h4>Drone Patrol Density</h4><div class="val">High</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Tourist Advisories</h2>
+      <ul>
+        <li>Stay under neon canopies during downpours.</li>
+        <li>Selfie drones require explicit consent nods.</li>
+        <li>Carry cash, kindness, and a spare mask.</li>
+        <li>If a lane looks cinematic, it’s probably expensive.</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>
+    <a id="credit" href="#" class="btn btn-ghost">© Neon‑Asi — Designed by Utkarsh • Credits</a>
+  </footer>
+</div>
+<script src="script.js"></script>
+</body>
+</html>

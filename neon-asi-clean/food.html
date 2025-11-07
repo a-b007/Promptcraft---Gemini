@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Food — Neon-Asi</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="scan">
+<div id="splash">SIGNAL… BOOTING NEON‑ASI</div>
+<div id="glitch"></div>
+<canvas id="rainFX"></canvas>
+<div class="top">
+  <div class="wrap nav">
+    <a class="brand" data-glitch href="index.html"><div class="logo"><span>NA</span></div></a>
+    <div class="menu">
+      <a class="btn btn-ghost" data-glitch href="dashboard.html">Dashboards</a>
+      <a class="btn btn-ghost" data-glitch href="districts.html">Districts</a>
+      <a class="btn btn-ghost" data-glitch href="food.html">Food</a>
+      <a class="btn btn-ghost" data-glitch href="slang.html">Slang</a>
+      <div class="audio"><button id="audioBtn" class="btn btn-primary">Sound: OFF</button></div>
+    </div>
+  </div>
+</div>
+<audio id="ambience" src="assets/ambient.wav" loop preload="auto"></audio>
+<audio id="glitchSound" src="assets/glitch.wav" loop preload="auto"></audio>
+<div class="wrap">
+
+  <div class="card"><h1 class="title">Cyber Food & Stalls</h1><p class="sub">Eat brave, tip fair, hydrate kindly.</p></div>
+  <section class="hero" style="grid-template-columns:1fr 1fr">
+    <div class="card"><h2>Nano‑Ramen β</h2><p>Self‑stirring broth with extra masala. May rearrange your opinions.</p>
+      <img src="https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=1000&q=60" style="width:100%;height:200px;object-fit:cover;border-radius:20px;border:1px solid #1b2b31"></div>
+    <div class="card"><h2>Memory‑Leech Bubble Tea</h2><p>Tastes like a childhood you didn’t have. Ginger chips recommended.</p>
+      <img src="https://images.unsplash.com/photo-1562967916-eb82221dfb36?auto=format&fit=crop&w=1000&q=60" style="width:100%;height:200px;object-fit:cover;border-radius:20px;border:1px solid #1b2b31"></div>
+    <div class="card"><h2>Mind‑Numbing Matcha</h2><p>Resets mood to factory calm. Side effect: poetry.</p>
+      <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1000&q=60" style="width:100%;height:200px;object-fit:cover;border-radius:20px;border:1px solid #1b2b31"></div>
+    <div class="card"><h2>Bio‑Octopus (Off‑Menu)</h2><p>Illegal in some timelines, delicious in this one.</p>
+      <img src="https://images.unsplash.com/photo-1542444459-db2b1c1c1e2d?auto=format&fit=crop&w=1000&q=60" style="width:100%;height:200px;object-fit:cover;border-radius:20px;border:1px solid #1b2b31"></div>
+  </section>
+
+  <footer>
+    <a id="credit" href="#" class="btn btn-ghost">© Neon‑Asi — Designed by Utkarsh • Credits</a>
+  </footer>
+</div>
+<script src="script.js"></script>
+</body>
+</html>

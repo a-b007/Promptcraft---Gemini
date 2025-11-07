@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Home — Neon-Asi</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="scan">
+<div id="splash">SIGNAL… BOOTING NEON‑ASI</div>
+<div id="glitch"></div>
+<canvas id="rainFX"></canvas>
+<div class="top">
+  <div class="wrap nav">
+    <a class="brand" data-glitch href="index.html"><div class="logo"><span>NA</span></div></a>
+    <div class="menu">
+      <a class="btn btn-ghost" data-glitch href="dashboard.html">Dashboards</a>
+      <a class="btn btn-ghost" data-glitch href="districts.html">Districts</a>
+      <a class="btn btn-ghost" data-glitch href="food.html">Food</a>
+      <a class="btn btn-ghost" data-glitch href="slang.html">Slang</a>
+      <div class="audio"><button id="audioBtn" class="btn btn-primary">Sound: OFF</button></div>
+    </div>
+  </div>
+</div>
+<audio id="ambience" src="assets/ambient.wav" loop preload="auto"></audio>
+<audio id="glitchSound" src="assets/glitch.wav" loop preload="auto"></audio>
+<div class="wrap">
+
+  <section class="hero">
+    <div class="card">
+      <h1 class="title">Welcome to Neon‑Asi</h1>
+      <p class="sub">Chai meets chrome. This is the shiny municipal portal — curated for tourists, totally not hiding anything. (CTRL+H for hacker space.)</p>
+
+      <div class="kpis">
+        <div class="kpi"><h4>Crime Rate</h4><div class="val">72%</div><div class="sub">“Manageable.” Sure.</div></div>
+        <div class="kpi"><h4>Air Toxicity</h4><div class="val">38%</div><div class="sub">Do not lick the rain.</div></div>
+      </div>
+
+      <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap">
+        <a class="btn btn-primary" data-glitch href="dashboard.html">View More Stats</a>
+        <a class="btn btn-ghost" data-glitch href="districts.html">Explore Districts</a>
+      </div>
+    </div>
+
+    <aside class="card">
+      <h3>City Snapshot</h3>
+      <img src="https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=1000&q=60" alt="skyline" style="width:100%;height:200px;object-fit:cover;border-radius:20px; border:1px solid #1b2b31; margin-bottom:10px" />
+      <p class="sub">Drizzle‑soaked sprawl of neon. Rickshaw drones hum, chai stalls whisper. Keep left, keep polite, keep your firmware updated.</p>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:8px">
+        <a class="btn btn-ghost" data-glitch href="food.html">Street Food</a>
+        <a class="btn btn-ghost" data-glitch href="slang.html">Slang & Safety</a>
+        <button class="btn btn-primary" id="npcButton">Talk to Guide</button>
+      </div>
+    </aside>
+  </section>
+
+  <!-- Billboards -->
+  <div id="billboard-rotator" style="margin-top:20px;display:flex;gap:12px;flex-wrap:wrap">
+    <div class="card" style="flex:1;min-width:220px; text-align:center; padding:12px;">
+      <img id="adImg" src="https://images.unsplash.com/photo-1512601342187-c4fa0ec40171?auto=format&fit=crop&w=1000&q=60" style="width:100%;height:150px;object-fit:cover;border-radius:20px" />
+      <div id="adText" style="margin-top:8px;font-family:var(--mono);font-size:.9rem;color:var(--cyan)">
+        Upgrade to Chrome Lungs — breathe neon, not smog.
+      </div>
+    </div>
+  </div>
+
+  <!-- NPC Popup + voice -->
+  <div id="npcPopup">
+    <div class="npc-box">
+      <div class="npc-img"></div>
+      <div class="npc-text">"Namaste, wanderer! Main Neon‑Asi ki kawaii guide bot hoon. Yahan chai garam, baarish neon, aur deals thoda sus. Careful, haan?"</div>
+      <audio id="npcVoice" src="assets/npc.wav" preload="auto"></audio>
+      <div class="npc-btn" id="npcClose">Continue</div>
+    </div>
+  </div>
+
+  <footer>
+    <a id="credit" href="#" class="btn btn-ghost">© Neon‑Asi — Designed by Utkarsh • Credits</a>
+  </footer>
+</div>
+<script src="script.js"></script>
+</body>
+</html>

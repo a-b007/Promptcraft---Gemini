@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Hacker Space — Neon-Asi</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="scan">
+<div id="splash">SIGNAL… BOOTING NEON‑ASI</div>
+<div id="glitch"></div>
+<canvas id="rainFX"></canvas>
+<div class="top">
+  <div class="wrap nav">
+    <a class="brand" data-glitch href="index.html"><div class="logo"><span>NA</span></div></a>
+    <div class="menu">
+      <a class="btn btn-ghost" data-glitch href="dashboard.html">Dashboards</a>
+      <a class="btn btn-ghost" data-glitch href="districts.html">Districts</a>
+      <a class="btn btn-ghost" data-glitch href="food.html">Food</a>
+      <a class="btn btn-ghost" data-glitch href="slang.html">Slang</a>
+      <div class="audio"><button id="audioBtn" class="btn btn-primary">Sound: OFF</button></div>
+    </div>
+  </div>
+</div>
+<audio id="ambience" src="assets/ambient.wav" loop preload="auto"></audio>
+<audio id="glitchSound" src="assets/glitch.wav" loop preload="auto"></audio>
+<div class="wrap">
+
+  <div class="card"><h1 class="title">NEON‑ASI // BLACK‑MARKET LAYER</h1><p class="sub">Fictional neon underbelly — no real exploits, just vibes.</p></div>
+  <section class="hero" style="grid-template-columns:1fr 1fr">
+    <div class="card">
+      <h2>Neon Implants (Storefront)</h2>
+      <ul>
+        <li><strong>NeuroSpine MK‑IV</strong> — reflex boost / dream leaks possible</li>
+        <li><strong>LungSynth 9x</strong> — breathe smog like mountain air</li>
+        <li><strong>OptiVeda Eyes</strong> — see lies / glitch during monsoon</li>
+        <li><strong>ChaiPort Wrist Jack</strong> — brews masala chai + USB‑C</li>
+        <li><strong>NanoSkin Seal</strong> — heals cuts / glows pink on heartbreak</li>
+      </ul>
+      <a class="btn btn-primary" data-glitch href="index.html">Return to Surface</a>
+    </div>
+    <div class="card">
+      <h2>Leaks (Sanitized)</h2>
+      <pre style="white-space:pre-wrap; font-family:var(--mono); background:rgba(0,0,0,.35); padding:12px; border-radius:20px; border:1px solid #123;">
+[01:02] Public records cache: anonymized
+[01:05] Parade drone routes: archived
+[01:10] 'Midnight Masala' recipe: culinary contraband (fictional)
+[01:12] Prototype listing: DreamWeave Mk.I (fantasy firmware)
+      </pre>
+    </div>
+  </section>
+
+  <footer>
+    <a id="credit" href="#" class="btn btn-ghost">© Neon‑Asi — Designed by Utkarsh • Credits</a>
+  </footer>
+</div>
+<script src="script.js"></script>
+</body>
+</html>

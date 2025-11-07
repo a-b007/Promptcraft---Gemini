@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Slang & Safety — Neon-Asi</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="scan">
+<div id="splash">SIGNAL… BOOTING NEON‑ASI</div>
+<div id="glitch"></div>
+<canvas id="rainFX"></canvas>
+<div class="top">
+  <div class="wrap nav">
+    <a class="brand" data-glitch href="index.html"><div class="logo"><span>NA</span></div></a>
+    <div class="menu">
+      <a class="btn btn-ghost" data-glitch href="dashboard.html">Dashboards</a>
+      <a class="btn btn-ghost" data-glitch href="districts.html">Districts</a>
+      <a class="btn btn-ghost" data-glitch href="food.html">Food</a>
+      <a class="btn btn-ghost" data-glitch href="slang.html">Slang</a>
+      <div class="audio"><button id="audioBtn" class="btn btn-primary">Sound: OFF</button></div>
+    </div>
+  </div>
+</div>
+<audio id="ambience" src="assets/ambient.wav" loop preload="auto"></audio>
+<audio id="glitchSound" src="assets/glitch.wav" loop preload="auto"></audio>
+<div class="wrap">
+
+  <div class="card"><h1 class="title">Slang & Survival</h1><p class="sub">Talk like a local, live like a veteran.</p></div>
+  <section class="hero" style="grid-template-columns:1fr 1fr">
+    <div class="card">
+      <h2>Slang</h2>
+      <ul>
+        <li><strong>Zeroed</strong> — erased by corp whim. Avoid tempting fate.</li>
+        <li><strong>Chrome‑Junkie</strong> — implant addict. Offer water and space.</li>
+        <li><strong>Ghosted</strong> — identity wiped. New you, same rain.</li>
+        <li><strong>Adda</strong> — hangout corner; chai compulsory.</li>
+        <li><strong>Rickshaw Drone</strong> — budget taxi; pay in notes, not dreams.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2>How Not to Get Zeroed</h2>
+      <ol>
+        <li>Don’t overshare in public Wi‑Fi.</li>
+        <li>Carry a reusable mask; style it with LEDs.</li>
+        <li>Keep one pocket for cash, one for snacks, one for stories.</li>
+        <li>Wink back at drones slowly; over‑winking is suspicious.</li>
+        <li>When in doubt, buy chai. It solves 65% of social bugs.</li>
+      </ol>
+    </div>
+  </section>
+
+  <footer>
+    <a id="credit" href="#" class="btn btn-ghost">© Neon‑Asi — Designed by Utkarsh • Credits</a>
+  </footer>
+</div>
+<script src="script.js"></script>
+</body>
+</html>
