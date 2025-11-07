@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Neo-Tokyo // 2077 — Resistance Interface (Interactive Maps & Food)</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#05020a; --neon-cyan:#48f5ff; --neon-pink:#ff67e6; --muted-cyan:#76f0ff; --accent:#ffd86b; --danger:#ff4d6d;
+  --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, 'Roboto Mono', monospace;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0; background:linear-gradient(180deg,#000,#05020a); color:var(--neon-cyan); font-family:var(--mono); -webkit-font-smoothing:antialiased;
+}
+/* Parallax layers */
+.parallax{position:fixed;inset:0;z-index:-50;pointer-events:none}
+.parallax .layer{position:absolute;inset:0;background-position:center;background-size:cover;transition:transform .12s linear;filter:contrast(1.05) saturate(1.08);opacity:0.95}
+
+/* Layout */
+.topbar{height:68px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid rgba(255,255,255,0.02);position:sticky;top:0;background:linear-gradient(180deg,rgba(0,0,0,0.45),rgba(0,0,0,0.05));z-index:90}
+.brand{display:flex;align-items:center;gap:12px;cursor:pointer}
+.logo{width:48px;height:48px;border-radius:10px;background:linear-gradient(90deg,#0ff,#f0f);display:flex;align-items:center;justify-content:center;color:#001;font-weight:900;transform:rotate(-6deg);border:3px solid rgba(0,0,0,0.35)}
+.container{display:flex;gap:18px;padding:16px}
+.main{flex:1}
+.side{width:320px;flex-shrink:0}
+
+/* cards */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.card{padding:12px;border-radius:12px;background:linear-gradient(180deg,rgba(8,8,14,0.45),rgba(2,2,6,0.25));border:1px solid rgba(255,255,255,0.02);cursor:pointer;position:relative;transition:transform .12s}
+.card:hover{transform:translateY(-6px)}
+.card.disabled::after{content:"LOCKED";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(90deg,rgba(0,0,0,0.6),rgba(0,0,0,0.6));color:rgba(255,77,109,0.95);font-weight:900;letter-spacing:3px;border-radius:12px}
+
+/* holo frames & glow */
+.holo-frame{position:relative;border-radius:12px;overflow:visible;display:inline-block;transition:filter .18s}
+.holo-img{display:block;width:100%;height:auto;border-radius:10px;box-shadow:0 20px 80px rgba(0,0,0,0.7);transition:transform .28s,box-shadow .18s}
+.holo-frame::before{content:"";position:absolute;inset:-8px;border-radius:16px;z-index:-1;background:linear-gradient(90deg, rgba(72,245,255,0.06), rgba(88,129,255,0.04));box-shadow:0 0 40px rgba(72,245,255,0.12);filter:blur(6px);transition:transform .4s,opacity .18s;opacity:0.9}
+.holo-active::before{box-shadow:0 0 90px rgba(72,245,255,0.24);transform:scale(1.02);opacity:1}
+.holo-dim::before{box-shadow:0 0 18px rgba(72,245,255,0.06);transform:scale(0.98);opacity:0.6;filter:blur(4px)}
+
+/* modal styles */
+.modal { position:fixed; inset:0; display:none; align-items:center; justify-content:center; z-index:120; }
+.modal-backdrop { position:fixed; inset:0; background:rgba(0,0,0,0.6); backdrop-filter:blur(4px); }
+.modal-card { width: min(1100px, 96%); max-height:88vh; overflow:auto; background:linear-gradient(180deg,#011018,#001018); padding:14px; border-radius:12px; border:1px solid rgba(255,255,255,0.03); box-shadow:0 30px 80px rgba(0,0,0,0.8); transform:translateY(12px) scale(.98); transition:transform .36s, opacity .36s; }
+.modal.show .modal-card { transform:translateY(0) scale(1); }
+
+/* side sliding food modal */
+.slide-modal { position:fixed; right:18px; top:72px; width:420px; max-height:calc(100vh - 140px); background:linear-gradient(180deg,#021018,#001018); border-radius:12px; padding:12px; border:1px solid rgba(255,255,255,0.03); box-shadow:0 30px 80px rgba(0,0,0,0.8); z-index:130; display:none; transform:translateX(14px); transition:transform .28s,opacity .28s; }
+.slide-modal.show { display:block; transform:translateX(0); }
+
+/* carousel grid inside modal */
+.gallery-grid { display:flex; gap:10px; flex-wrap:wrap; }
+.gallery-item { width:calc(50% - 8px); cursor:pointer; border-radius:10px; overflow:hidden; position:relative; }
+.gallery-item img{ width:100%; height:120px; object-fit:cover; display:block; transition:transform .22s; }
+.gallery-item:hover img{ transform:scale(1.04) }
+
+/* intel overlay (shared) */
+#intelOverlay{ position:fixed; inset:0; display:none; align-items:center; justify-content:center; z-index:150; pointer-events:auto; }
+#intelCard{ width:min(720px,92%); background:linear-gradient(180deg,#00101a,#001018); padding:14px; border-radius:12px; border:1px solid rgba(255,255,255,0.04); box-shadow:0 30px 90px rgba(0,0,0,0.85); font-family:var(--mono)}
+
+/* preview popup */
+.preview-popup { position:absolute; left:12px; bottom:12px; background:linear-gradient(180deg,rgba(0,0,0,0.6),rgba(0,0,0,0.35)); padding:8px; border-radius:8px; color:var(--muted-cyan); font-size:13px; opacity:0; transform:translateY(6px); transition:opacity .18s, transform .18s; pointer-events:none; }
+.holo-frame:hover .preview-popup{ opacity:1; transform:translateY(0) }
+
+/* particle canvas */
+#particleCanvas{ position:fixed; inset:0; z-index:40; pointer-events:none; }
+
+/* small responsive */
+@media(max-width:960px){ .slide-modal{ position:fixed; right:6px; left:6px; top:80px; width:auto } .gallery-item img{ height:100px } }
+</style>
+</head>
+<body>
+
+<!-- Parallax backdrop layers -->
+<div class="parallax" id="parallax">
+  <div class="layer" id="layer-back" style="background-image:url('assets/city-01.png')"></div>
+  <div class="layer" id="layer-mid" style="background-image:url('assets/city-02.png')"></div>
+  <div class="layer" id="layer-front" style="background-image:url('assets/city-03.png')"></div>
+</div>
+
+<!-- particle canvas -->
+<canvas id="particleCanvas"></canvas>
+
+<!-- Topbar -->
+<header class="topbar">
+  <div class="brand" id="brand"><div class="logo">NT</div><div><div style="color:var(--neon-pink);font-weight:800">Neo-Tokyo</div><div style="font-size:11px;color:rgba(110,231,245,0.6)">Resistance Interface</div></div></div>
+  <div style="display:flex;gap:8px;align-items:center">
+    <button id="mapBtn" class="btn">Map</button>
+    <button id="accessBtn" class="btn primary">Terminal</button>
+  </div>
+</header>
+
+<!-- App content -->
+<div class="container">
+  <main class="main">
+    <section style="padding:18px;border-radius:12px;margin-bottom:12px;background:linear-gradient(180deg,rgba(8,8,12,0.6),rgba(2,2,6,0.25));border:1px solid rgba(255,255,255,0.02)">
+      <div style="display:flex;gap:14px;align-items:center">
+        <div style="width:150px;height:96px;border-radius:10px;background:linear-gradient(90deg,#0ff22,#f022ff22);display:flex;align-items:center;justify-content:center;font-weight:900;color:#001">⛧</div>
+        <div>
+          <h1 style="margin:0;color:var(--neon-pink)">NEON HAVEN — INTERFACE</h1>
+          <p style="margin:6px 0 0;color:rgba(115,235,245,0.72)">Click a card to open an interactive holographic window. Unlock to reveal secure data.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="cards" id="cardsWrap">
+      <div class="card" id="card-districts" data-modal="districtsModal"><h3>Districts</h3><p>Open district holograms (interactive map windows).</p></div>
+      <div class="card" id="card-food" data-modal="foodModal"><h3>Street Food</h3><p>Vendor snapshots, prices and vendor notes.</p></div>
+      <div class="card" id="card-safety"><h3>How Not to Get Zeroed</h3><p>Safety HUD and implant protocols.</p></div>
+      <div class="card" id="card-lore"><h3>Lore</h3><p>Resistance archive and communications.</p></div>
+    </div>
+  </main>
+
+  <aside class="side">
+    <div style="padding:12px;border-radius:12px;background:linear-gradient(180deg,rgba(4,6,8,0.5),rgba(2,2,6,0.25));border:1px solid rgba(255,255,255,0.02)">
+      <h4 style="margin:0 0 8px;color:var(--neon-pink)">Dashboard</h4>
+      <div>Population: <strong id="popValue">████</strong></div>
+      <div>Power: <strong id="powerValue">—</strong></div>
+      <div>Alert: <strong id="alertValue">—</strong></div>
+      <div style="margin-top:12px">Status: <strong id="siteLockState" style="color:var(--danger)">LOCKED</strong></div>
+    </div>
+  </aside>
+</div>
+
+<!-- Districts Modal (center) -->
+<div id="districtsModal" class="modal" aria-hidden="true">
+  <div class="modal-backdrop" id="districtsBackdrop"></div>
+  <div class="modal-card" role="dialog" aria-modal="true">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div><strong style="color:var(--neon-pink)">Districts Hologram</strong><div style="font-size:12px;color:rgba(115,235,245,0.6)">Hover images for details. Click to scan.</div></div>
+      <div><button id="closeDistricts" class="btn">Close</button></div>
+    </div>
+
+    <div style="margin-top:12px" class="gallery-grid" id="districtGallery">
+      <!-- populated by JS -->
+    </div>
+
+    <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+      <small style="color:rgba(255,255,255,0.35)">Intel tips: Hover or click tiles. Press Esc to close.</small>
+    </div>
+  </div>
+</div>
+
+<!-- Food slide modal (right) -->
+<div id="foodModal" class="slide-modal" aria-hidden="true">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <div><strong style="color:var(--neon-pink)">Street Food Panel</strong><div style="font-size:12px;color:rgba(115,235,245,0.6)">Click any dish to scan vendor intel.</div></div>
+    <div><button id="closeFood" class="btn">Close</button></div>
+  </div>
+
+  <div style="margin-top:12px" class="gallery-grid" id="foodGallery">
+    <!-- populated by JS -->
+  </div>
+  <div style="margin-top:12px;color:rgba(255,255,255,0.35)">E$ values displayed, some vendors carry Resistance codes.</div>
+</div>
+
+<!-- Intel overlay (click on any image) -->
+<div id="intelOverlay" aria-hidden="true">
+  <div id="intelCard">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div><strong id="intelTitle" style="color:var(--neon-pink)">SCAN DATA</strong><div id="intelSub" style="font-size:12px;color:rgba(115,235,245,0.6)"></div></div>
+      <div><button id="closeIntel" class="btn">Close</button></div>
+    </div>
+    <pre id="intelBody" style="white-space:pre-wrap;margin-top:12px;color:rgba(200,255,255,0.9)"></pre>
+  </div>
+</div>
+
+<!-- Password modal + Terminal overlay (keeps same behavior) -->
+<div id="passwordModal" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:180">
+  <div style="width:360px;background:linear-gradient(180deg,#021018,#001018);padding:16px;border-radius:12px;border:1px solid rgba(255,255,255,0.03)">
+    <h3 style="margin:0;color:var(--neon-pink)">Authenticate — Resistance Portal</h3>
+    <p style="color:rgba(255,255,255,0.4);margin-top:8px">Enter an access token. Decoy: BLUEBIRD</p>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <input id="passwordInput" placeholder="token" style="flex:1;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.03);background:transparent;color:var(--neon-cyan)">
+      <button id="passwordSubmit" class="btn primary">Enter</button>
+    </div>
+    <div id="passwordHelp" style="font-size:13px;color:rgba(255,255,255,0.4);margin-top:10px">Valid: NEOTOKYO | 2077 | 31415</div>
+  </div>
+</div>
+
+<!-- Terminal overlay -->
+<div id="terminalOverlay" style="display:none;position:fixed;inset:0;align-items:flex-start;justify-content:center;padding-top:60px;z-index:190">
+  <div style="width:min(760px,96%);background:linear-gradient(180deg,#021018,#001018);padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,0.03)">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div><strong>ACCESS TERMINAL</strong><div style="font-size:12px;color:rgba(255,255,255,0.4)">Commands: help | lore | unlock &lt;code&gt; | clear | status</div></div>
+      <div><button id="termClose" class="btn">Close</button></div>
+    </div>
+    <div id="termOutput" style="margin-top:12px;min-height:120px;max-height:280px;overflow:auto;color:rgba(115,235,245,0.85);font-family:var(--mono)"></div>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <input id="termInput" placeholder="command or token" style="flex:1;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.03);background:transparent;color:var(--neon-cyan)">
+      <button id="termSubmit" class="btn primary">Enter</button>
+    </div>
+  </div>
+</div>
+
+<!-- glitch overlay -->
+<div id="glitchOverlay" style="pointer-events:none;position:fixed;inset:0;display:none;z-index:999"></div>
+
+<script>
+/* =========================
+   Interactive site script
+   ========================= */
+
+(() => {
+  // State
+  let unlocked = false;
+  let lastPopulation = 5.42;
+  let purgeActive = false;
+  const VALID_CODES = new Set(['NEOTOKYO','2077','31415']);
+  const DECOY = 'BLUEBIRD';
+
+  // Elements
+  const layers = {
+    back: document.getElementById('layer-back'),
+    mid: document.getElementById('layer-mid'),
+    front: document.getElementById('layer-front')
+  };
+  const cardsWrap = document.getElementById('cardsWrap');
+  const districtModal = document.getElementById('districtsModal');
+  const districtBackdrop = document.getElementById('districtsBackdrop');
+  const districtGallery = document.getElementById('districtGallery');
+  const closeDistricts = document.getElementById('closeDistricts');
+  const foodModal = document.getElementById('foodModal');
+  const foodGallery = document.getElementById('foodGallery');
+  const closeFood = document.getElementById('closeFood');
+  const intelOverlay = document.getElementById('intelOverlay');
+  const intelTitle = document.getElementById('intelTitle');
+  const intelSub = document.getElementById('intelSub');
+  const intelBody = document.getElementById('intelBody');
+  const closeIntel = document.getElementById('closeIntel');
+  const passwordModal = document.getElementById('passwordModal');
+  const passwordInput = document.getElementById('passwordInput');
+  const passwordSubmit = document.getElementById('passwordSubmit');
+  const passwordHelp = document.getElementById('passwordHelp');
+  const terminalOverlay = document.getElementById('terminalOverlay');
+  const termOutput = document.getElementById('termOutput');
+  const termInput = document.getElementById('termInput');
+  const termSubmit = document.getElementById('termSubmit');
+  const termClose = document.getElementById('termClose');
+  const popValue = document.getElementById('popValue');
+  const powerValue = document.getElementById('powerValue');
+  const alertValue = document.getElementById('alertValue');
+  const siteLockState = document.getElementById('siteLockState');
+  const glitchOverlay = document.getElementById('glitchOverlay');
+
+  // Filenames (assets)
+  const districtFiles = ['district-1.png','district-2.png','city-01.png','city-02.png']; // will be used in district modal
+  const foodFiles = ['burger.png','market.png','food-2.png','food-3.png']; // used in food modal
+
+  // Intel texts
+  const districtIntel = [
+    { title: 'THE SPIRE', sub: 'SURVEILLANCE: HIGH', body: '[SCAN] Drone clusters anchored at rooftop arrays.\nACTION: Avoid the upper concourse between 01:00–04:30.' },
+    { title: 'LITTLE CHINA', sub: 'SAFE HOUSES: 3', body: '[SCAN] Multiple vendor backrooms flagged. Reach via Magline 42–lower tunnel.' },
+    { title: 'INDUSTRIAL RING', sub: 'PATROLS: ACTIVE', body: '[SCAN] Convoy patrols on eastern lanes. Use service ducts to bypass.' },
+    { title: 'SKY DOCKS', sub: 'OUTPOSTS: CONFIRMED', body: '[SCAN] Small Resistance beacon on the 12th pillar. Beacon code: RAY-11.' }
+  ];
+
+  const foodIntel = [
+    { title: 'SKEWERNET', sub: 'PRICE: 14.00 E$', body: '[VENDOR] Synth noodles. Vendor #23 — known to pass small packages. Ask for "no salt".' },
+    { title: 'FRY HARD', sub: 'PRICE: 22.00 E$', body: '[VENDOR] Aug-chips. Owner is ex-rail technician — offers spare parts escape.' },
+    { title: 'DELUXE PACK', sub: 'PRICE: 50.00 E$', body: '[VENDOR] Street Deluxe — includes protein slab + pickled nanoveg. Watch for watchers.' },
+    { title: 'SUSHI TRAY', sub: 'PRICE: 18.00 E$', body: '[VENDOR] Fresh marine—appearance may vary. Good cover for late comm caches.' }
+  ];
+
+  // Parallax
+  document.addEventListener('mousemove', e => {
+    const cx = innerWidth/2, cy = innerHeight/2;
+    const dx = (e.clientX - cx) / cx, dy = (e.clientY - cy) / cy;
+    layers.back.style.transform = `translate(${dx*6}px, ${dy*6}px) scale(1.02)`;
+    layers.mid.style.transform = `translate(${dx*12}px, ${dy*12}px) scale(1.015)`;
+    layers.front.style.transform = `translate(${dx*20}px, ${dy*20}px) scale(1.01)`;
+  });
+
+  // Particles (light)
+  const canvas = document.getElementById('particleCanvas'), ctx = canvas.getContext('2d');
+  let W = canvas.width = innerWidth, H = canvas.height = innerHeight;
+  window.addEventListener('resize', ()=>{ W = canvas.width = innerWidth; H = canvas.height = innerHeight; });
+  const parts = [];
+  for(let i=0;i<90;i++) parts.push({ x: Math.random()*W, y: Math.random()*H, r: Math.random()*1.6+0.4, vx:(Math.random()-0.5)*0.2, vy:(Math.random()-0.5)*0.2, alpha:Math.random()*0.6+0.15 });
+  (function draw(){ ctx.clearRect(0,0,W,H); for(const p of parts){ p.x+=p.vx; p.y+=p.vy; if(p.x<0)p.x=W; if(p.x>W)p.x=0; if(p.y<0)p.y=H; if(p.y>H)p.y=0; const g = ctx.createRadialGradient(p.x,p.y,p.r*0.1,p.x,p.y,p.r*6); g.addColorStop(0,`rgba(72,245,255,${p.alpha})`); g.addColorStop(0.6,`rgba(120,70,220,${p.alpha*0.12})`); g.addColorStop(1,'rgba(0,0,0,0)'); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(p.x,p.y,p.r*4,0,Math.PI*2); ctx.fill(); } requestAnimationFrame(draw); })();
+
+  // Helper: append terminal lines
+  function appendTermLine(txt){ const d = document.createElement('div'); d.textContent = txt; termOutput.appendChild(d); termOutput.scrollTop = termOutput.scrollHeight; }
+
+  // Run glitch toast (with extra flicker when comm-related)
+  function runGlitchToast(msg){
+    appendTermLine('[G] ' + msg);
+    glitchOverlay.style.display = 'block';
+    glitchOverlay.style.background = 'radial-gradient(circle at 20% 20%, rgba(255,0,120,0.06), transparent 6%), radial-gradient(circle at 80% 80%, rgba(72,245,255,0.03), transparent 6%)';
+    setTimeout(()=> glitchOverlay.style.display = 'none', 420);
+
+    if (/Comm|Decrypt|Transmission/i.test(msg)){
+      glitchOverlay.style.display = 'block';
+      glitchOverlay.style.background = 'repeating-linear-gradient(90deg, rgba(72,245,255,0.03) 0 2px, rgba(255,103,230,0.03) 2px 4px), radial-gradient(circle at 30% 70%, rgba(255,103,230,0.04), transparent 60%)';
+      setTimeout(()=> glitchOverlay.style.display = 'none', 820);
+    }
+
+    const n = document.createElement('div'); n.textContent = msg;
+    Object.assign(n.style, { position:'fixed', left:'50%', bottom:'20px', transform:'translateX(-50%)', padding:'8px 12px', borderRadius:'10px', background:'linear-gradient(90deg, rgba(72,245,255,0.04), rgba(255,103,230,0.03))', color:'var(--muted-cyan)', zIndex:99999, fontFamily:'var(--mono)', fontSize:'13px', transition:'opacity .4s, transform .4s' });
+    document.body.appendChild(n);
+    setTimeout(()=>{ n.style.opacity='0'; n.style.transform='translateX(-50%) translateY(20px)'; }, 1800);
+    setTimeout(()=> n.remove(), 2400);
+  }
+
+  // set locked/unlocked UI
+  function setLocked(state){
+    // state true => locked
+    const cards = document.querySelectorAll('.card');
+    cards.forEach(c => state ? c.classList.add('disabled') : c.classList.remove('disabled'));
+    siteLockState.textContent = state ? 'LOCKED' : 'UNLOCKED';
+    siteLockState.style.color = state ? 'var(--danger)' : 'var(--muted-cyan)';
+    if(state){ popValue.textContent='████'; } else { popValue.textContent = lastPopulation.toFixed(2) + 'M'; }
+  }
+  setLocked(true);
+
+  // Unlock function - fixes earlier bug by ensuring UI updates
+  function doUnlock(){
+    unlocked = true;
+    passwordModal.style.display = 'none';
+    terminalOverlay.style.display = 'none';
+    setLocked(false);
+    runGlitchToast('ACCESS GRANTED — Resistance systems online');
+    appendTermLine('ACCESS GRANTED — Welcome back.');
+    populateDistrictGallery();
+    populateFoodGallery();
+  }
+
+  // Decoy
+  function showDecoy(){
+    passwordHelp.textContent = 'Decoy view active — limited gallery.';
+    runGlitchToast('Decoy accepted — showing public gallery.');
+    // open districts but grayscale
+    populateDistrictGallery(true);
+    openDistricts();
+  }
+
+  // Decrypt progress (fake)
+  function showDecryptProgress(cb){
+    let p = 0; const id = setInterval(()=>{ p += Math.random()*22; appendTermLine('decrypting ' + Math.min(100,Math.floor(p)) + '%'); if(p>=100){ clearInterval(id); if(cb) setTimeout(cb,420); } }, 280);
+  }
+
+  // Terminal handler (help, lore, unlock, clear, ping, status)
+  function handleTerminalCommand(raw){
+    if(!raw) return;
+    appendTermLine('> ' + raw);
+    const parts = raw.trim().split(/\s+/), cmd = parts[0].toLowerCase(), arg = parts.slice(1).join(' ');
+    if(cmd === 'help'){ appendTermLine('help | lore | unlock <code> | ping | clear | status'); return; }
+    if(cmd === 'lore'){ // show logs slowly
+      appendTermLine('> Decrypting comm log...');
+      const loreLogs = [
+        "[SYS::NT-ARCHIVE_042] Connection restored to underground relay MAG42.",
+        "[R-01] » You seeing this static again? I thought the uplink was fixed.",
+        "[R-03] » It’s not static, it’s the Overlord sweep drones. Keep chatter minimal.",
+        "[SYS] » Encrypting channel... complete.",
+        "[R-02] » District Seven safe houses gone dark. Last ping near Glassworks.",
+        "[R-04] » Confirmed. EMP trace detected. We’ll rebuild below Line 9.",
+        "[SYS::NT-BROADCAST] Population metrics falling. Possible purge window: 03:12–03:16 local.",
+        "[R-05] » Tell the runners to mask implants. Pulse storms tonight.",
+        "[R-01] » Copy. Sending decoy feed under BLUEBIRD codename.",
+        "[SYS] » Decrypt complete — 9 records recovered.",
+        "[SYS] » End of transmission."
+      ];
+      let i=0; const li = setInterval(()=>{ if(i<loreLogs.length){ appendTermLine(loreLogs[i]); i++; } else { clearInterval(li); appendTermLine('> Comm log archived.'); } }, 450);
+      runGlitchToast('Decrypting comms');
+      return;
+    }
+    if(cmd === 'ping'){ appendTermLine('pong — latency nominal'); return; }
+    if(cmd === 'clear'){ termOutput.innerHTML = ''; return; }
+    if(cmd === 'status'){ appendTermLine('Unlocked: ' + unlocked); return; }
+    if(cmd === 'unlock'){ const code = arg.trim(); if(!code){ appendTermLine('Usage: unlock <code>'); return;} if(code.toUpperCase() === DECOY){ attemptDecoyFromTerminal(); return; } if(VALID_CODES.has(code.toUpperCase())){ appendTermLine('AUTH OK — unlocking...'); showDecryptProgress(()=>{ doUnlock(); }); } else appendTermLine('AUTH FAILED'); return; }
+    // direct code
+    const maybe = raw.replace(/[^A-Za-z0-9]/g,'').toUpperCase();
+    if(maybe === DECOY){ attemptDecoyFromTerminal(); return; }
+    if(VALID_CODES.has(maybe)){ appendTermLine('AUTH OK — unlocking...'); showDecryptProgress(()=>{ doUnlock(); }); return; }
+    appendTermLine('Unknown command. Type help.');
+  }
+
+  function attemptDecoyFromTerminal(){ appendTermLine('Decoy accepted — showing public view.'); showDecoy(); }
+
+  // binds for terminal UI
+  document.getElementById('termSubmit').addEventListener('click', ()=>{ handleTerminalCommand(termInput.value||''); termInput.value=''; termInput.focus(); });
+  termInput.addEventListener('keydown', e=>{ if(e.key==='Enter') document.getElementById('termSubmit').click(); });
+  document.getElementById('accessBtn').addEventListener('click', ()=>{ terminalOverlay.style.display='flex'; termInput.focus(); });
+  document.getElementById('termClose').addEventListener('click', ()=>{ terminalOverlay.style.display='none'; });
+
+  // password submit
+  passwordSubmit.addEventListener('click', ()=>{
+    const code = (passwordInput.value||'').replace(/[^A-Za-z0-9]/g,'').toUpperCase();
+    passwordInput.value='';
+    if(!code){ passwordHelp.textContent='No token entered.'; return; }
+    if(code === DECOY){ showDecoy(); return; }
+    if(VALID_CODES.has(code)){ passwordHelp.textContent='Decrypting...'; showDecryptProgress(()=>{ doUnlock(); }); return; }
+    passwordHelp.textContent='Invalid token.';
+  });
+
+  // ESC, global keyboard
+  document.addEventListener('keydown', e=>{
+    if(e.key === 'Escape'){ closeAllModals(); terminalOverlay.style.display='none'; }
+    if(e.key === '`'){ terminalOverlay.style.display = terminalOverlay.style.display === 'flex' ? 'none' : 'flex'; if(terminalOverlay.style.display==='flex') termInput.focus(); }
+  });
+
+  // Open/close district modal
+  document.getElementById('card-districts').addEventListener('click', ()=>{
+    if(!unlocked){ runGlitchToast('Locked — authenticate first'); flashLockedCard('card-districts'); return; }
+    openDistricts();
+  });
+  function openDistricts(){ districtModal.style.display='flex'; districtModal.classList.add('show'); document.body.style.overflow='hidden'; setDimmed(true); }
+  closeDistricts.addEventListener('click', ()=>{ districtModal.style.display='none'; document.body.style.overflow=''; setDimmed(false); });
+
+  districtBackdrop.addEventListener('click', ()=>{ districtModal.style.display='none'; document.body.style.overflow=''; setDimmed(false); });
+
+  // Open/close food modal
+  document.getElementById('card-food').addEventListener('click', ()=>{
+    if(!unlocked){ runGlitchToast('Locked — authenticate first'); flashLockedCard('card-food'); return; }
+    foodModal.classList.add('show'); foodModal.style.display='block'; setDimmed(true);
+  });
+  closeFood.addEventListener('click', ()=>{ foodModal.classList.remove('show'); foodModal.style.display='none'; setDimmed(false); });
+
+  // set dim of background items when modal open
+  function setDimmed(on){
+    const frames = document.querySelectorAll('.holo-frame');
+    frames.forEach(f => { if(on) f.classList.add('holo-dim'); else f.classList.remove('holo-dim'); });
+  }
+
+  // flash locked visual
+  function flashLockedCard(id){
+    const el = document.getElementById(id); if(!el) return;
+    el.classList.add('disabled'); setTimeout(()=> el.classList.remove('disabled'), 900);
+  }
+
+  // populate galleries
+  function populateDistrictGallery(decoy=false){
+    districtGallery.innerHTML = '';
+    const files = decoy ? districtFiles.map(f=>f) : districtFiles;
+    const tips = ['DOWNTOWN CORE — Surveillance: HIGH','MAGLINE 42 — Tunnel access','GLASSWORKS — Resistance hub','SPIRE — Overlord beacon'];
+    files.forEach((f,i)=>{
+      const div = document.createElement('div'); div.className='gallery-item holo-frame';
+      div.innerHTML = `<img src="assets/${f}" alt="district ${i+1}" /><div class="preview-popup">${tips[i] || 'Sector'}</div>`;
+      div.addEventListener('click', ()=> openIntel('District', f, districtIntel[i] || {title:'UNKNOWN',sub:'',body:'No data.'}));
+      districtGallery.appendChild(div);
+      // hover: strong glow
+      div.addEventListener('mouseenter', ()=> { div.classList.add('holo-active'); setDimOthers(div); });
+      div.addEventListener('mouseleave', ()=> { div.classList.remove('holo-active'); clearDimOthers(); });
+    });
+  }
+
+  function populateFoodGallery(){
+    foodGallery.innerHTML = '';
+    foodFiles.forEach((f,i)=>{
+      const div = document.createElement('div'); div.className='gallery-item holo-frame';
+      div.innerHTML = `<img src="assets/${f}" alt="food ${i+1}" /><div class="preview-popup">${foodIntel[i] ? foodIntel[i].sub : ''}</div>`;
+      div.addEventListener('click', ()=> openIntel('Vendor', f, foodIntel[i] || {title:'VENDOR',sub:'',body:'No intel.'}));
+      foodGallery.appendChild(div);
+      div.addEventListener('mouseenter', ()=> { div.classList.add('holo-active'); setDimOthers(div); });
+      div.addEventListener('mouseleave', ()=> { div.classList.remove('holo-active'); clearDimOthers(); });
+    });
+  }
+
+  // dim other holo frames when hovering a specific item
+  function setDimOthers(activeEl){
+    document.querySelectorAll('.holo-frame').forEach(f => { if(f !== activeEl) f.classList.add('holo-dim'); });
+  }
+  function clearDimOthers(){ document.querySelectorAll('.holo-frame').forEach(f => f.classList.remove('holo-dim')); }
+
+  // intel overlay open
+  function openIntel(kind, file, intelObj){
+    intelOverlay.style.display = 'flex';
+    intelTitle.textContent = (intelObj && intelObj.title) ? intelObj.title : (kind + ' SCAN');
+    intelSub.textContent = intelObj && intelObj.sub ? intelObj.sub : ''; 
+    intelBody.textContent = intelObj && intelObj.body ? intelObj.body : 'No additional data.';
+    // small extra glitch + soundless flicker
+    runGlitchToast('Scan complete — ' + intelTitle.textContent);
+  }
+  closeIntel.addEventListener('click', ()=> { intelOverlay.style.display='none'; });
+
+  intelOverlay.addEventListener('click', (e)=>{ if(e.target === intelOverlay) intelOverlay.style.display='none'; });
+
+  // initial populate (keeps hidden until unlock)
+  populateDistrictGallery();
+  populateFoodGallery();
+
+  // simulate population and purge alerts
+  function simulatePopulation(){
+    const change = (Math.random() - 0.45) * 0.4;
+    const newPop = Math.max(0.25, +(lastPopulation + change).toFixed(2));
+    if(newPop < lastPopulation && !purgeActive){ purgeActive = true; showPurge(true); }
+    else if(newPop > lastPopulation && purgeActive){ purgeActive = false; showPurge(false); }
+    lastPopulation = newPop;
+    if(!siteLockState.textContent.includes('LOCKED')) popValue.textContent = newPop.toFixed(2) + 'M';
+    powerValue.textContent = Math.random()>0.12 ? 'STABLE' : 'GRID FAILURE';
+    const levels = ['GREEN','AMBER','RED','BLACK']; alertValue.textContent = levels[Math.floor(Math.random()*levels.length)];
+  }
+  setInterval(simulatePopulation,7000); simulatePopulation();
+
+  function showPurge(on){
+    runGlitchToast(on ? 'PURGE ONGOING — GO OFFLINE' : 'ALERT CLEARED — Resume with caution');
+  }
+
+  // Terminal initial text
+  window.addEventListener('load', ()=> {
+    passwordModal.style.display = 'flex';
+    termOutput.innerHTML = '> Welcome, runner. Type help or enter token.';
+  });
+
+  // small helper: click brand to unlock secret gallery
+  let brandClicks = 0;
+  document.getElementById('brand').addEventListener('click', ()=> { brandClicks++; if(brandClicks>=5){ brandClicks=0; runGlitchToast('Brand secret: gallery live'); document.getElementById('districtsModal').style.display='flex'; } });
+
+  // small: clicking safety card opens HUD modal (reuse district modal but with HUD image)
+  document.getElementById('card-safety').addEventListener('click', ()=>{
+    if(!unlocked){ runGlitchToast('Locked — authenticate first'); flashLockedCard('card-safety'); return; }
+    openDistricts();
+    // set hud image as first by inserting HUD intel temporarily
+    openIntel('Safety','hud.png',{title:'SAFETY HUD','sub':'IMPLANTS — PROTOCOL','body':'Turn implants offline when purge triggers. Use analog masks. See: Magline-42 route.'});
+  });
+
+  // lore card opens terminal lore
+  document.getElementById('card-lore').addEventListener('click', ()=> { terminalOverlay.style.display='flex'; handleTerminalCommand('lore'); });
+
+  // small helpers: open terminal & password
+  document.getElementById('accessBtn').addEventListener('click', ()=> { terminalOverlay.style.display='flex'; termInput.focus(); });
+  // open terminal small from side not included but we kept earlier id if present
+  // map button shows districts modal if unlocked
+  document.getElementById('mapBtn').addEventListener('click', ()=> { if(!unlocked){ runGlitchToast('Locked — authenticate first'); return; } openDistricts(); });
+
+  // helper: close all modals
+  function closeAllModals(){ districtModal.style.display='none'; foodModal.style.display='none'; intelOverlay.style.display='none'; document.body.style.overflow=''; setDimmed(false); }
+
+  // Expose some functions for terminal code compatibility
+  window.handleTerminalCommand = handleTerminalCommand; // used earlier
+  window.doUnlock = doUnlock;
+  window.runGlitchToast = runGlitchToast;
+
+})();
+</script>
+</body>
+</html>
